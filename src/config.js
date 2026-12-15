@@ -4,7 +4,7 @@ module.exports = {
   socialMedia: [
     {
       name: 'GitHub',
-      url: 'https://github.com/DanielDuDev',
+      url: 'https://github.com/DanielDevDu',
     },
     {
       name: 'Instagram',
