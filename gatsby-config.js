@@ -1,11 +1,13 @@
 const config = require('./src/config');
 
 module.exports = {
+  // El portafolio se publica en https://riotorio.com/portafolio
+  pathPrefix: '/portafolio',
   siteMetadata: {
     title: 'Daniel Duarte',
-    description: 'Daniel Duarte is a Sotfware Developer based on Colombia.',
-    siteUrl: 'https://brittanychiang.com', // No trailing slash allowed!
-    image: '/og.png', // Path to your image you placed in the 'static' folder
+    description: 'Daniel Duarte is a Software Developer based in Colombia.',
+    siteUrl: 'https://riotorio.com', // No trailing slash allowed!
+    image: '/portafolio/og.png', // Path to your image you placed in the 'static' folder
     twitterUsername: '@_Daniel137',
   },
   plugins: [
@@ -76,7 +78,6 @@ module.exports = {
               maxWidth: 700,
               linkImagesToOriginal: true,
               quality: 90,
-              tracedSVG: { color: config.colors.green },
             },
           },
           {
@@ -146,12 +147,6 @@ module.exports = {
             },
           },
         ],
-      },
-    },
-    {
-      resolve: `gatsby-plugin-google-analytics`,
-      options: {
-        trackingId: 'UA-45666519-2',
       },
     },
   ],
