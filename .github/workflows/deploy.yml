@@ -30,7 +30,7 @@ jobs:
           cache: yarn
 
       - name: Instalar dependencias
-        run: yarn install --frozen-lockfile --ignore-scripts
+        run: yarn install --frozen-lockfile
 
       - name: Compilar
         run: yarn build
