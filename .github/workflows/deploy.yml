@@ -1,0 +1,61 @@
+name: Desplegar en riotorio.com/portafolio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write # para entrar a AWS con OIDC, sin llaves guardadas
+  contents: read
+
+concurrency:
+  group: deploy-portafolio
+  cancel-in-progress: true
+
+env:
+  AWS_REGION: us-east-1
+  AWS_ROLE_ARN: arn:aws:iam::343591980060:role/github-deploy-riotorio
+  S3_DESTINO: s3://riotorio-web/portafolio/
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+
+      - name: Instalar dependencias
+        run: yarn install --frozen-lockfile --ignore-scripts
+
+      - name: Compilar
+        run: yarn build
+        env:
+          GATSBY_TELEMETRY_DISABLED: 1
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Subir a S3
+        run: |
+          # Archivos con hash: caché larga
+          aws s3 sync public/ "$S3_DESTINO" --delete \
+            --exclude "*.html" --exclude "page-data/*" --exclude "sw.js" \
+            --cache-control "public, max-age=31536000, immutable"
+          # HTML, page-data y service worker: siempre frescos
+          aws s3 sync public/ "$S3_DESTINO" --delete \
+            --exclude "*" --include "*.html" --include "page-data/*" --include "sw.js" \
+            --cache-control "public, max-age=0, must-revalidate"
+
+      - name: Limpiar caché de CloudFront
+        if: vars.CLOUDFRONT_DISTRIBUTION_ID != ''
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --paths "/portafolio/*"
